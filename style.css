@@ -806,6 +806,7 @@ a.avaliacao__autor:hover {
   flex: 1;
   margin: 12px 0 18px;
   overflow: hidden;
+  line-clamp: 7;
   -webkit-line-clamp: 7;
   -webkit-box-orient: vertical;
 }

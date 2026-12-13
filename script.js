@@ -50,6 +50,7 @@ function linkWhatsapp(mensagem) {
 
 // Só aceita endereços http(s) válidos (evita links quebrados ou perigosos)
 function urlSegura(texto) {
+  if (!texto || !texto.trim()) return null;
   try {
     const url = new URL(texto, window.location.href);
     return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;

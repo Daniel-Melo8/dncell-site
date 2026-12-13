@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "loja-dn-cell"
+  },
+  "targets": {
+    "loja-dn-cell": {
+      "hosting": {
+        "dncell-servicos": [
+          "dncell-servicos"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
