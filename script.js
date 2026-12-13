@@ -33,11 +33,6 @@ const CONFIG = {
   // Endereço da LOJA VIRTUAL (ex.: "https://www.sualoja.com.br").
   // Deixe vazio ("") e o botão "Acessar nossa loja" fica escondido.
   lojaUrl: "",
-
-  // Endereço da função segura que devolve as avaliações do Google
-  // (veja a pasta "servidor" e o arquivo LEIA-ME.md).
-  // Deixe vazio ("") e a seção mostra apenas o botão "Avaliar no Google".
-  avaliacoesEndpoint: "/api/avaliacoes"
 };
 
 
@@ -124,149 +119,6 @@ function configurarLoja() {
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Desenha 5 estrelas; as primeiras "nota" ficam preenchidas
-function criarEstrelas(nota) {
-  const fragmento = document.createDocumentFragment();
-  const arredondada = Math.round(nota);
-
-  for (let i = 1; i <= 5; i++) {
-    const svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("class", "estrela" + (i <= arredondada ? " estrela--cheia" : ""));
-    const uso = document.createElementNS(SVG_NS, "use");
-    uso.setAttribute("href", "#i-estrela");
-    svg.appendChild(uso);
-    fragmento.appendChild(svg);
-  }
-  return fragmento;
-}
-
-function formatarData(texto) {
-  const data = new Date(texto);
-  if (isNaN(data.getTime())) {
-    return "";
-  }
-  return data.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-}
-
-// Cria o cartão de uma avaliação (usa textContent: nada do Google vira HTML)
-function criarCartaoAvaliacao(avaliacao) {
-  const cartao = document.createElement("figure");
-  cartao.className = "cartao depoimento avaliacao";
-
-  // Linha do topo: nome + data
-  const topo = document.createElement("div");
-  topo.className = "avaliacao__topo";
-
-  const enderecoAutor = urlSegura(avaliacao.autorUrl);
-  const autor = document.createElement(enderecoAutor ? "a" : "span");
-  autor.className = "avaliacao__autor";
-  autor.textContent = avaliacao.autor || "Cliente do Google";
-  if (enderecoAutor) {
-    autor.href = enderecoAutor;
-    autor.target = "_blank";
-    autor.rel = "noopener noreferrer";
-  }
-  topo.appendChild(autor);
-
-  const data = formatarData(avaliacao.data);
-  if (data) {
-    const campoData = document.createElement("span");
-    campoData.className = "avaliacao__data";
-    campoData.textContent = data;
-    topo.appendChild(campoData);
-  }
-  cartao.appendChild(topo);
-
-  // Estrelas
-  const estrelas = document.createElement("div");
-  estrelas.className = "estrelas";
-  estrelas.setAttribute("role", "img");
-  estrelas.setAttribute("aria-label", "Nota " + avaliacao.nota + " de 5");
-  estrelas.appendChild(criarEstrelas(avaliacao.nota));
-  cartao.appendChild(estrelas);
-
-  // Texto (algumas avaliações têm só a nota, sem comentário)
-  if (avaliacao.texto) {
-    const texto = document.createElement("blockquote");
-    texto.textContent = avaliacao.texto;
-    cartao.appendChild(texto);
-  }
-
-  // Origem
-  const origem = document.createElement("figcaption");
-  origem.className = "avaliacao__origem";
-  origem.textContent = "Avaliação publicada no Google";
-  cartao.appendChild(origem);
-
-  return cartao;
-}
-
-function mostrarSemAvaliacoes() {
-  const vazio = document.getElementById("avaliacoes-vazio");
-  if (vazio) {
-    vazio.hidden = false;
-  }
-}
-
-function desenharAvaliacoes(dados) {
-  const lista = document.getElementById("avaliacoes-lista");
-
-  // Confere o formato recebido e descarta itens inválidos
-  const avaliacoes = Array.isArray(dados && dados.avaliacoes)
-    ? dados.avaliacoes.filter(function (a) {
-        return a && typeof a.nota === "number" && a.nota >= 1 && a.nota <= 5;
-      })
-    : [];
-
-  if (!lista || avaliacoes.length === 0) {
-    mostrarSemAvaliacoes();
-    return;
-  }
-
-  avaliacoes.forEach(function (avaliacao) {
-    lista.appendChild(criarCartaoAvaliacao(avaliacao));
-  });
-
-  // Resumo: nota média e total de avaliações
-  if (typeof dados.nota === "number" && typeof dados.total === "number") {
-    document.getElementById("avaliacoes-nota").textContent =
-      dados.nota.toFixed(1).replace(".", ",");
-    document.getElementById("avaliacoes-estrelas").appendChild(criarEstrelas(dados.nota));
-    document.getElementById("avaliacoes-total").textContent =
-      dados.total + (dados.total === 1 ? " avaliação no Google" : " avaliações no Google");
-    document.getElementById("avaliacoes-resumo").hidden = false;
-  }
-}
-
-function carregarAvaliacoes() {
-  const endereco = urlSegura(CONFIG.avaliacoesEndpoint);
-
-  if (!endereco) {
-    mostrarSemAvaliacoes();
-    return;
-  }
-
-  // Desiste depois de 8 segundos para não deixar a seção "pendurada"
-  const controle = new AbortController();
-  const limite = setTimeout(function () { controle.abort(); }, 8000);
-
-  fetch(endereco, { signal: controle.signal })
-    .then(function (resposta) {
-      if (!resposta.ok) {
-        throw new Error("Resposta " + resposta.status);
-      }
-      return resposta.json();
-    })
-    .then(desenharAvaliacoes)
-    .catch(function (erro) {
-      console.warn("Não foi possível carregar as avaliações do Google:", erro);
-      mostrarSemAvaliacoes();
-    })
-    .finally(function () {
-      clearTimeout(limite);
-    });
-}
-
-
 /* -------------------------------------------------------------
    5) Ano no rodapé
    ------------------------------------------------------------- */
@@ -336,7 +188,6 @@ function animarAoRolar() {
 montarLinksWhatsapp();
 montarLinksServicos();
 configurarLoja();
-carregarAvaliacoes();
 preencherAno();
 tratarImagensQuebradas();
 animarAoRolar();
