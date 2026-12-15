@@ -942,6 +942,9 @@ a.avaliacao__autor:hover {
   color: var(--texto-suave);
 }
 
+.dev-footer {
+  text-decoration: underline;
+}
 
 /* =============================================================
    18) ANIMAÇÃO DE ENTRADA (ativada pelo script.js)
